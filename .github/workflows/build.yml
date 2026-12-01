@@ -2,7 +2,11 @@ name: Build (unsigned)
 on: [push, pull_request, workflow_dispatch]
 jobs:
   build:
-    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - name: Install XcodeGen
@@ -22,5 +26,5 @@ jobs:
           zip -qr WaslVPN-unsigned.ipa Payload
       - uses: actions/upload-artifact@v4
         with:
-          name: WaslVPN-unsigned
+          name: WaslVPN-unsigned-${{ matrix.os }}
           path: WaslVPN-unsigned.ipa
