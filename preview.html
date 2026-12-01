@@ -1,0 +1,231 @@
+<title>Wasl VPN Preview</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* VOICE everyday product demo
+   IDEA a real iPhone running the app, with a test bench beside it
+   PICTURE the phone itself, fully interactive
+   COLOUR deep teal ground from the icon, iOS greys inside the phone, green for connected
+   TYPE system sans (SF on Apple) throughout
+   LAYOUT laptop: phone left, test log right; phone: phone first, log below */
+:root{color-scheme:light dark;--bg:light-dark(#0f5e63,#06292d);--ink:#fff;--sub:light-dark(#cfe7e6,#9cc3c2);--panel:light-dark(#0b4a4f,#0a3a3e);--line:light-dark(#2d7a7e,#1d5559);
+--ios:light-dark(#f2f2f7,#000);--cell:light-dark(#fff,#1c1c1e);--t:light-dark(#000,#fff);--t2:light-dark(#8a8a8e,#8d8d93);--sep:light-dark(#d8d8dc,#38383a);--blue:light-dark(#007aff,#0a84ff);--green:#34c759;--red:light-dark(#ff3b30,#ff453a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;overflow-x:clip}
+.wrap{max-width:1100px;margin:0 auto;padding-block:28px 40px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-bottom:22px}
+.top h1{font-size:clamp(30px,4vw,42px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:700}
+.top p{margin:4px 0 0;color:var(--sub)}
+.seg{margin-inline-start:auto;display:flex;background:var(--panel);border-radius:10px;padding:3px}
+.seg button{border:0;background:none;color:var(--sub);font:inherit;font-size:15px;padding:8px 14px;border-radius:8px;cursor:pointer}
+.seg button.on{background:#fff;color:#0b4a4f;font-weight:600}
+.grid{display:grid;grid-template-columns:minmax(0,390px) minmax(0,1fr);gap:32px;align-items:start}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
+.phone{width:100%;max-width:390px;aspect-ratio:390/800;background:#111;border-radius:52px;padding:12px;box-shadow:0 0 0 2px #2c2c2e,0 30px 60px -20px rgba(0,0,0,.5);margin-inline:auto}
+.screen{position:relative;height:100%;border-radius:40px;overflow:hidden;background:var(--ios);color:var(--t)}
+.sb{height:48px;display:flex;justify-content:space-between;align-items:center;padding:6px 30px 0;font-weight:600;font-size:15px;direction:ltr}
+.sb .r{display:flex;gap:6px;align-items:center}
+.vpnb{font-size:11px;border:1.5px solid currentColor;border-radius:4px;padding:0 3px;font-weight:700}
+.island{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:92px;height:30px;background:#000;border-radius:20px}
+.view{position:absolute;inset:48px 0 0;overflow-y:auto;padding:0 16px 30px;transition:transform .3s ease}
+.nav{display:flex;justify-content:flex-end;height:40px;align-items:center}
+.nav.back{justify-content:space-between}
+.lnk{background:none;border:0;color:var(--blue);font:inherit;font-size:17px;cursor:pointer;padding:6px 0}
+.plus{font-size:28px;line-height:1;font-weight:300}
+.big{font-size:32px;font-weight:700;letter-spacing:-.01em;margin:0 0 14px}
+.hd{font-size:13px;color:var(--t2);margin:20px 16px 6px;text-transform:uppercase}
+.grp{background:var(--cell);border-radius:12px;overflow:hidden}
+.row{display:flex;align-items:center;gap:10px;min-height:46px;padding:8px 16px;position:relative;width:100%;border:0;background:none;color:inherit;font:inherit;font-size:17px;text-align:start}
+.row+.row::before{content:"";position:absolute;top:0;inset-inline:16px 0;border-top:.5px solid var(--sep)}
+button.row{cursor:pointer}button.row:active{background:var(--sep)}
+.row .sp{flex:1}
+.sub{font-size:13px;color:var(--t2)}
+.v{color:var(--t2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.chk{color:var(--blue);font-size:20px;font-weight:600}
+.err{color:var(--red);font-size:14px;align-items:flex-start}
+.sw{width:51px;height:31px;border-radius:16px;background:var(--sep);position:relative;border:0;cursor:pointer;flex:none;transition:background .2s}
+.sw::after{content:"";position:absolute;top:2px;inset-inline-start:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.25);transition:inset-inline-start .2s}
+.sw.on{background:var(--green)}.sw.on::after{inset-inline-start:22px}
+.sw:disabled{opacity:.5}
+.spin{width:18px;height:18px;border:2px solid var(--sep);border-top-color:var(--t2);border-radius:50%;animation:r .8s linear infinite}
+@keyframes r{to{transform:rotate(360deg)}}
+.info{color:var(--blue);background:none;border:1.5px solid var(--blue);border-radius:50%;width:22px;height:22px;font:600 13px serif;cursor:pointer;flex:none}
+.sheet{position:absolute;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:flex-end}
+.sheet .card{background:var(--ios);width:100%;height:94%;border-radius:14px 14px 0 0;overflow-y:auto;padding:0 16px 30px;animation:up .3s ease}
+@keyframes up{from{transform:translateY(100%)}}
+.sheet .nav{justify-content:space-between;position:sticky;top:0;background:var(--ios);height:52px;z-index:1}
+.sheet .nav b{font-size:17px}
+.row input{flex:1;border:0;background:none;color:var(--t);font:inherit;font-size:16px;text-align:end;outline:none;padding:4px 0;min-width:0}
+.row input::placeholder{color:var(--t2)}
+.row label{white-space:nowrap}
+.del{color:var(--red);justify-content:center}
+.ft{font-size:13px;color:var(--t2);margin:6px 16px 0}
+.help p{margin:0;padding:12px 16px;font-size:15px}.help p+p{border-top:.5px solid var(--sep)}
+.bench h2{font-size:22px;margin:0 0 6px}
+.bench .note{color:var(--sub);margin:0 0 16px;font-size:15px}
+.tests{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:10px;margin-bottom:18px}
+.test{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--ink);font:inherit;text-align:start;cursor:pointer}
+.test:hover{border-color:#fff}
+.test b{display:block;font-size:15px}.test span{font-size:14px;color:var(--sub)}
+.log{background:#04191b;border-radius:12px;padding:14px;font:13px/1.6 ui-monospace,Menlo,Consolas,monospace;color:#bfe3e0;height:340px;overflow-y:auto;direction:ltr;text-align:left;overflow-wrap:anywhere}
+.log .ok{color:#6ee29a}.log .bad{color:#ff8a80}.log .t{color:#5f8f8c}
+.small{font-size:13px;color:var(--sub);margin-top:12px}
+@media(prefers-reduced-motion:reduce){.sheet .card,.spin{animation:none}.sw,.sw::after{transition:none}}
+</style>
+
+<div class="wrap">
+  <div class="top">
+    <div><h1 id="ttl">Wasl VPN preview</h1><p id="tag">Interactive demo of the iOS app. The connection is simulated in your browser.</p></div>
+    <div class="seg"><button id="l-ar" class="on">عربي</button><button id="l-en">English</button></div>
+  </div>
+  <div class="grid">
+    <div class="phone"><div class="screen" id="scr">
+      <div class="island"></div>
+      <div class="sb"><span id="clock">9:41</span><span class="r"><span class="vpnb" id="vpnb" hidden>VPN</span><span>5G</span> <span>100%</span></span></div>
+      <div class="view" id="view"></div>
+    </div></div>
+    <div class="bench">
+      <h2 id="bh">Test bench</h2>
+      <p class="note" id="bn">Tap a scenario, or use the phone directly. Every step the real tunnel performs appears in the log.</p>
+      <div class="tests" id="tests"></div>
+      <div class="log" id="log"></div>
+      <p class="small" id="sm">Sample profiles and servers. Nothing leaves this page; the real app needs a Mac with Xcode and a paid Apple developer account to install.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+{
+const L={
+en:{ttl:"Wasl VPN preview",tag:"Interactive demo of the iOS app. The connection is simulated in your browser.",bh:"Test bench",bn:"Tap a scenario, or use the phone directly. Every step the real tunnel performs appears in the log.",sm:"Sample profiles and servers. Nothing leaves this page; the real app needs a Mac with Xcode and a paid Apple developer account to install.",
+app:"Wasl VPN",status:"VPN Status",profiles:"Profiles",help:"Help",version:"Version",con:"Connected",cing:"Connecting…",dis:"Disconnecting…",not:"Not Connected",add:"Add Profile",edit:"Edit Profile",cancel:"Cancel",save:"Save",proto:"Protocol",desc:"Description",server:"Server",host:"Hostname",port:"Port",verify:"Verify Server Certificate",auth:"Authentication",user:"Username",pass:"Password",pap:"Allow PAP (Insecure)",tunnel:"Tunnel",opt:"Optional",req:"Required",unch:"Unchanged",del:"Delete Profile",tfoot:"Authentication uses MS-CHAPv2. All traffic is routed through the VPN (IPv4).",empty:"Add a profile with the + button to get started.",back:"Back",
+h:["Tap + to add a profile. Enter the SSTP server address, your username and password, then turn on the switch.","Use Hostname when you connect to an IP address but the certificate is issued for a domain name.","“Wrong username or password”: check your credentials. On Windows servers, try DOMAIN\\username.","If pages don't load after connecting, try a lower MTU such as 1300."],
+t:[["Successful connection","Home profile, correct password"],["Wrong password","MS-CHAPv2 returns E=691"],["Untrusted certificate","Self-signed server, verification on"],["Disconnect","Stop the running tunnel"]]},
+ar:{ttl:"معاينة وصل VPN",tag:"نسخة تجريبية تفاعلية من تطبيق iOS. الاتصال محاكاة داخل المتصفح.",bh:"لوحة الاختبار",bn:"اختر سيناريو أو استخدم الجوال مباشرة. كل خطوة ينفذها النفق الحقيقي تظهر في السجل.",sm:"الملفات والخوادم أمثلة فقط ولا يخرج شيء من هذه الصفحة. تثبيت التطبيق الحقيقي يحتاج Mac مع Xcode وحساب مطوّر Apple مدفوع.",
+app:"وصل VPN",status:"حالة VPN",profiles:"الملفات",help:"المساعدة",version:"الإصدار",con:"متصل",cing:"جارٍ الاتصال…",dis:"جارٍ قطع الاتصال…",not:"غير متصل",add:"إضافة ملف",edit:"تعديل الملف",cancel:"إلغاء",save:"حفظ",proto:"البروتوكول",desc:"الوصف",server:"الخادم",host:"اسم المضيف",port:"المنفذ",verify:"التحقق من شهادة الخادم",auth:"المصادقة",user:"اسم المستخدم",pass:"كلمة المرور",pap:"السماح بـ PAP (غير آمن)",tunnel:"النفق",opt:"اختياري",req:"مطلوب",unch:"بدون تغيير",del:"حذف الملف",tfoot:"المصادقة عبر MS-CHAPv2. تمر كل حركة الإنترنت عبر VPN (IPv4).",empty:"أضف ملفًا بالزر + للبدء.",back:"رجوع",
+h:["اضغط + لإضافة ملف. أدخل عنوان خادم SSTP واسم المستخدم وكلمة المرور، ثم فعّل المفتاح.","استخدم اسم المضيف عندما تتصل بعنوان IP بينما الشهادة صادرة لاسم نطاق.","«اسم المستخدم أو كلمة المرور خاطئة»: تحقق من بياناتك. مع خوادم Windows جرّب DOMAIN\\username.","إذا لم تُفتح الصفحات بعد الاتصال جرّب MTU أقل مثل 1300."],
+t:[["اتصال ناجح","ملف المنزل بكلمة مرور صحيحة"],["كلمة مرور خاطئة","يرد MS-CHAPv2 بالخطأ E=691"],["شهادة غير موثوقة","خادم بشهادة ذاتية والتحقق مفعّل"],["قطع الاتصال","إيقاف النفق العامل"]]}};
+const ERR={pw:{en:"Wrong username or password.",ar:"اسم المستخدم أو كلمة المرور خاطئة."},cert:{en:"The server certificate is not trusted. Check the hostname, or turn off verification.",ar:"شهادة الخادم غير موثوقة. تحقق من اسم المضيف أو عطّل التحقق."}};
+let lang="ar",page="home",sheet=null,status="off",since=0,error=null,timers=[],sel=0;
+const profiles=[
+ {name:"Home",server:"vpn.home-example.net",host:"",port:443,verify:true,user:"ahmed",pw:"secret",pap:false},
+ {name:"Office",server:"203.0.113.24",host:"sstp.office-example.com",port:443,verify:true,user:"CORP\\ahmed",pw:"secret",pap:false},
+ {name:"Lab",server:"lab.example.org",host:"",port:4433,verify:true,user:"tester",pw:"secret",pap:false,selfSigned:true}];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const T=k=>L[lang][k];
+const logEl=$("log");
+function log(msg,cls){const d=new Date(),ts=d.toTimeString().slice(0,8);logEl.insertAdjacentHTML("beforeend",`<div class="${cls||""}"><span class="t">${ts}</span> ${esc(msg)}</div>`);logEl.scrollTop=logEl.scrollHeight}
+function later(ms,f){timers.push(setTimeout(f,ms))}
+function clear(){timers.forEach(clearTimeout);timers=[]}
+function fmt(s){const h=s/3600|0,m=(s%3600)/60|0,x=s%60;return h?`${h}:${String(m).padStart(2,"0")}:${String(x).padStart(2,"0")}`:`${m}:${String(x).padStart(2,"0")}`}
+
+function connect(){
+  const p=profiles[sel];if(!p)return;clear();error=null;status="connecting";render();
+  const sni=p.host||p.server;let t=0;const step=(ms,f)=>{t+=ms;later(t,f)};
+  log(`— ${p.name} —`);
+  step(300,()=>log(`TCP connect ${p.server}:${p.port}`));
+  step(400,()=>log(`TLS 1.3 handshake, SNI=${sni}`));
+  if(p.selfSigned&&p.verify){step(500,()=>fail("cert","TLS error -9813: certificate chain not trusted"));return}
+  step(500,()=>log("Certificate SHA-256 captured for crypto binding","ok"));
+  step(300,()=>log("→ SSTP_DUPLEX_POST /sra_{BA195980-…}/ HTTP/1.1"));
+  step(300,()=>log("← HTTP/1.1 200 OK","ok"));
+  step(200,()=>log("→ SSTP Call Connect Request (PPP)"));
+  step(300,()=>log("← SSTP Call Connect Ack, hash=SHA-256, nonce received","ok"));
+  step(300,()=>log("→ LCP Configure-Request MRU=1400 Magic=0x5a1c93e2"));
+  step(300,()=>log("← LCP Configure-Request Auth=MS-CHAPv2 (C223/81) → Ack","ok"));
+  step(300,()=>log("← MS-CHAP Challenge (16 bytes)"));
+  step(300,()=>log(`→ MS-CHAP Response user=${p.user}`));
+  if(/wrong/i.test(p.pw)){step(500,()=>fail("pw","← MS-CHAP Failure E=691 R=0 V=3"));return}
+  step(400,()=>log("← MS-CHAP Success S=… authenticator verified","ok"));
+  step(200,()=>log("→ SSTP Call Connected (HMAC-SHA256 compound MAC)"));
+  step(300,()=>log("→ IPCP Configure-Request 0.0.0.0, DNS 0.0.0.0"));
+  step(300,()=>log("← IPCP Nak IP=10.8.0.14 DNS=10.8.0.1, 1.1.1.1"));
+  step(300,()=>log("← IPCP Ack → tunnel up, default route via VPN","ok"));
+  step(100,()=>{status="on";since=Date.now();render()});
+}
+function fail(k,msg){log(msg,"bad");error=k;status="off";render()}
+function disconnect(){
+  if(status==="off")return;clear();status="dis";render();
+  log("→ SSTP Call Disconnect");
+  later(500,()=>{log("Tunnel closed");status="off";render()});
+}
+
+function home(){
+  const p=profiles[sel],on=status==="on"||status==="connecting";
+  const st=status==="on"?T("con"):status==="connecting"?T("cing"):status==="dis"?T("dis"):T("not");
+  const right=status==="on"?`<span class="v" id="dur">${fmt((Date.now()-since)/1000|0)}</span>`:status==="connecting"||status==="dis"?`<span class="spin"></span>`:"";
+  return `<div class="nav"><button class="lnk plus" data-a="add" aria-label="${T("add")}">+</button></div>
+  <h2 class="big">${T("app")}</h2>
+  <div class="hd">${T("status")}</div>
+  <div class="grp">${p?`<div class="row"><span class="sp">${esc(p.name)}</span><button class="sw ${on?"on":""}" data-a="toggle" ${status==="dis"?"disabled":""} aria-label="VPN"></button></div>
+   <div class="row"><span class="sp">${st}</span>${right}</div>
+   ${error?`<div class="row err">⚠︎ ${esc(ERR[error][lang])}</div>`:""}`:`<div class="row sub">${T("empty")}</div>`}</div>
+  ${profiles.length?`<div class="hd">${T("profiles")}</div><div class="grp">${profiles.map((q,i)=>`<div class="row"><button class="row" style="padding:0" data-a="sel" data-i="${i}"><span class="sp"><div>${esc(q.name)}</div><div class="sub">SSTP - ${esc(q.user)}</div></span>${i===sel?`<span class="chk">✓</span>`:""}</button><button class="info" data-a="edit" data-i="${i}" aria-label="${T("edit")}">i</button></div>`).join("")}</div>`:""}
+  <div class="grp" style="margin-top:28px"><button class="row" data-a="help"><span class="sp">${T("help")}</span><span class="v">›</span></button><div class="row"><span class="sp">${T("version")}</span><span class="v">1.0</span></div></div>`;
+}
+function help(){
+  return `<div class="nav back"><button class="lnk" data-a="home">‹ ${T("back")}</button><span></span></div><h2 class="big">${T("help")}</h2>
+  <div class="grp help">${T("h").map(x=>`<p>${esc(x)}</p>`).join("")}</div>`;
+}
+function form(){
+  const i=sheet.i,p=i==null?{name:"",server:"",host:"",port:443,verify:true,user:"",pw:"",pap:false}:profiles[i];
+  const f=(id,lab,val,ph,type)=>`<div class="row"><label for="${id}">${lab}</label><input id="${id}" type="${type||"text"}" value="${esc(val)}" placeholder="${ph}" autocomplete="off"></div>`;
+  const s=(id,lab,on)=>`<div class="row"><span class="sp">${lab}</span><button class="sw ${on?"on":""}" id="${id}" data-a="flip"></button></div>`;
+  return `<div class="sheet"><div class="card"><div class="nav"><button class="lnk" data-a="close">${T("cancel")}</button><b>${i==null?T("add"):T("edit")}</b><button class="lnk" data-a="save" style="font-weight:600">${T("save")}</button></div>
+  <div class="grp"><div class="row"><span class="sp">${T("proto")}</span><span class="v">SSTP</span></div></div>
+  <div class="grp" style="margin-top:22px">${f("f-name",T("desc"),p.name,T("opt"))}${f("f-server",T("server"),p.server,"vpn.example.com")}${f("f-host",T("host"),p.host,T("opt"))}${f("f-port",T("port"),p.port,"443")}${s("f-verify",T("verify"),p.verify)}</div>
+  <div class="hd">${T("auth")}</div>
+  <div class="grp">${f("f-user",T("user"),p.user,T("req"))}${f("f-pw",T("pass"),"",i==null?T("req"):T("unch"),"password")}${s("f-pap",T("pap"),p.pap)}</div>
+  <div class="hd">${T("tunnel")}</div><div class="grp">${f("f-mtu","MTU",1400,"1400")}</div><p class="ft">${T("tfoot")}</p>
+  ${i!=null?`<div class="grp" style="margin-top:22px"><button class="row del" data-a="delete">${T("del")}</button></div>`:""}</div></div>`;
+}
+function render(){
+  $("view").innerHTML=page==="help"?help():home();
+  const old=$("scr").querySelector(".sheet");if(old)old.remove();
+  if(sheet)$("scr").insertAdjacentHTML("beforeend",form());
+  $("vpnb").hidden=status!=="on";
+}
+function save(){
+  const g=id=>$(id).value.trim(),on=id=>$(id).classList.contains("on"),i=sheet.i;
+  const p={name:g("f-name")||g("f-server"),server:g("f-server"),host:g("f-host"),port:+g("f-port")||443,verify:on("f-verify"),user:g("f-user"),pap:on("f-pap")};
+  const pw=$("f-pw").value;
+  if(!p.server||!p.user||(i==null&&!pw)){$(p.server?(p.user?"f-pw":"f-user"):"f-server").focus();return}
+  if(i==null){profiles.push({...p,pw});sel=profiles.length-1;log(`Profile saved: ${p.name}`)}
+  else{Object.assign(profiles[i],p,pw?{pw}:{},{selfSigned:profiles[i].selfSigned});log(`Profile updated: ${p.name}`)}
+  sheet=null;render();
+}
+$("scr").addEventListener("click",e=>{
+  const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,i=+b.dataset.i;
+  if(a==="toggle")status==="off"?connect():disconnect();
+  else if(a==="sel"){if(i!==sel){disconnect();sel=i;error=null}render()}
+  else if(a==="add"){sheet={i:null};render()}
+  else if(a==="edit"){sheet={i};render()}
+  else if(a==="close"){sheet=null;render()}
+  else if(a==="flip")b.classList.toggle("on");
+  else if(a==="save")save();
+  else if(a==="delete"){const k=sheet.i;if(k===sel)disconnect();profiles.splice(k,1);sel=Math.max(0,Math.min(sel,profiles.length-1));sheet=null;render()}
+  else if(a==="help"){page="help";render()}
+  else if(a==="home"){page="home";render()}
+});
+function scenario(n){
+  sheet=null;page="home";clear();status="off";error=null;
+  if(n===0){sel=0;profiles[0].pw="secret";connect()}
+  if(n===1){sel=0;profiles[0].pw="wrong-pass";connect()}
+  if(n===2){const k=profiles.findIndex(p=>p.selfSigned);if(k<0)return;sel=k;profiles[k].verify=true;connect()}
+  if(n===3){if(status==="off"){render();log("Nothing to disconnect")}else disconnect()}
+}
+function setLang(l){
+  lang=l;document.documentElement.lang=l;document.documentElement.dir=l==="ar"?"rtl":"ltr";
+  $("l-ar").classList.toggle("on",l==="ar");$("l-en").classList.toggle("on",l==="en");
+  ["ttl","tag","bh","bn","sm"].forEach(k=>$(k).textContent=T(k));
+  $("tests").innerHTML=T("t").map((x,i)=>`<button class="test" data-s="${i}"><b>${esc(x[0])}</b><span>${esc(x[1])}</span></button>`).join("");
+  render();
+}
+$("tests").addEventListener("click",e=>{const b=e.target.closest("[data-s]");if(b)scenario(+b.dataset.s)});
+$("l-ar").onclick=()=>setLang("ar");$("l-en").onclick=()=>setLang("en");
+const tick=setInterval(()=>{const d=new Date();$("clock").textContent=`${d.getHours()}:${String(d.getMinutes()).padStart(2,"0")}`;const du=$("dur");if(du&&status==="on")du.textContent=fmt((Date.now()-since)/1000|0)},1000);
+setLang("ar");log("Wasl VPN 1.0 ready");
+}
+</script>

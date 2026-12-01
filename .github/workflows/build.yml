@@ -1,0 +1,26 @@
+name: Build (unsigned)
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate project
+        run: xcodegen generate
+      - name: Build
+        run: |
+          xcodebuild -project WaslVPN.xcodeproj -scheme WaslVPN \
+            -sdk iphoneos -configuration Release \
+            -destination 'generic/platform=iOS' \
+            CODE_SIGNING_ALLOWED=NO build
+      - name: Package unsigned IPA
+        run: |
+          APP=$(find ~/Library/Developer/Xcode/DerivedData -path '*Release-iphoneos/WaslVPN.app' -type d | head -1)
+          mkdir -p Payload && cp -R "$APP" Payload/
+          zip -qr WaslVPN-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WaslVPN-unsigned
+          path: WaslVPN-unsigned.ipa
